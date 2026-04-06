@@ -4,6 +4,14 @@ import ChatMessages from './ChatMessages';
 import TypingIndicator from './TypingIndicator';
 import type { Message } from './ChatMessages';
 import ChatInput, { type ChatFormData } from './ChatInput';
+import popSound from '@/assets/sounds/pop.mp3';
+import notificationSound from '@/assets/sounds/notification.mp3';
+
+const popAudio = new Audio(popSound);
+popAudio.volume = 0.2;
+
+const notificationAudio = new Audio(notificationSound);
+notificationAudio.volume = 0.2;
 
 type ChatResponse = {
   message: string;
@@ -23,6 +31,7 @@ const ChatBot = () => {
         { role: 'user', content: prompt },
       ]);
       setIsBotTyping(true);
+      popAudio.play();
 
       const { data } = await axios.post<ChatResponse>('/api/chat', {
         prompt,
@@ -32,6 +41,7 @@ const ChatBot = () => {
         ...prevMessages,
         { role: 'bot', content: data.message },
       ]);
+      notificationAudio.play();
     } catch (error) {
       console.log(error);
       setError('Something went wrong, try again!');

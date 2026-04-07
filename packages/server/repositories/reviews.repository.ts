@@ -10,6 +10,7 @@ const adapter = new PrismaMariaDb({
   connectionLimit: 5,
 });
 const prisma = new PrismaClient({ adapter });
+
 export const reviewRepository = {
   getReviewsByProductId(productId: number, limit?: number): Promise<Review[]> {
     return prisma.review.findMany({

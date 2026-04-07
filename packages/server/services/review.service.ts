@@ -11,6 +11,11 @@ export const reviewService = {
   },
 
   async summarizeReviews(productId: number): Promise<string> {
+    //Check if a summary has already been generated for the product and that is not expired
+    const existingSummary = await reviewRepository.getReviewSummary(productId);
+    if (existingSummary && existingSummary.expiresAt > new Date()) {
+      return existingSummary.content;
+    }
     //Get the last 10 reviews for summarization
     const reviews = await reviewRepository.getReviewsByProductId(productId, 10);
     const joinedReviews = reviews.map((r) => r.content).join('/n/n');

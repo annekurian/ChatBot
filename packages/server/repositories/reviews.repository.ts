@@ -2,7 +2,7 @@ import { PrismaClient, type Review } from '../generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
 export const reviewRepository = {
-  getReviewsByProductId(productId: number): Promise<Review[]> {
+  getReviewsByProductId(productId: number, limit?: number): Promise<Review[]> {
     const adapter = new PrismaMariaDb({
       host: process.env.DATABASE_HOST,
       user: process.env.DATABASE_USER,
@@ -14,6 +14,7 @@ export const reviewRepository = {
     return prisma.review.findMany({
       where: { productId },
       orderBy: { createdAt: 'desc' },
+      take: limit,
     });
   },
 };

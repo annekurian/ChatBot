@@ -10,10 +10,18 @@ export const reviewController = {
     if (isNaN(productId)) {
       return res.status(400).json({ error: 'Invalid product ID' });
     }
+    const product = await productRepository.getProduct(productId);
+    if (!product) {
+      return res.status(400).json({ error: 'Product ID does not exist' });
+    }
 
-    const reviews = await reviewService.getReviews(productId);
+    const reviews = await reviewRepository.getReviews(productId);
+    const summary = await reviewRepository.getReviewSummary(productId);
 
-    res.json(reviews);
+    res.json({
+      summary,
+      reviews,
+    });
   },
 
   async summarizeReviews(req: Request, res: Response) {
@@ -28,7 +36,7 @@ export const reviewController = {
       return res.status(400).json({ error: 'Product ID does not exist' });
     }
 
-    const reviews = await reviewRepository.getReviewsByProductId(productId, 1);
+    const reviews = await reviewRepository.getReviews(productId, 1);
     if (!reviews.length) {
       return res
         .status(400)

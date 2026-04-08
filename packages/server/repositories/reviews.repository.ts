@@ -12,7 +12,7 @@ const adapter = new PrismaMariaDb({
 const prisma = new PrismaClient({ adapter });
 
 export const reviewRepository = {
-  getReviewsByProductId(productId: number, limit?: number): Promise<Review[]> {
+  getReviews(productId: number, limit?: number): Promise<Review[]> {
     return prisma.review.findMany({
       where: { productId },
       orderBy: { createdAt: 'desc' },
@@ -36,9 +36,13 @@ export const reviewRepository = {
     });
   },
 
-  getReviewSummary(productId: number) {
-    return prisma.summary.findUnique({
-      where: { productId },
+  async getReviewSummary(productId: number): Promise<string | null> {
+    const summary = await prisma.summary.findFirst({
+      where: {
+        AND: [{ productId }, { expiresAt: { gt: new Date() } }],
+      },
     });
+
+    return summary ? summary.content : null;
   },
 };

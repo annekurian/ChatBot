@@ -1,54 +1,27 @@
-import axios from 'axios';
 import StarRating from './StarRating';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { HiSparkles } from 'react-icons/hi';
 import { Button } from '../ui/button';
 import ReviewSkeleton from './ReviewSkeleton';
+import {
+  type SummarizeResponse,
+  type GetReviewResponse,
+  reviewsApi,
+} from './reviewsApi';
 
 type Props = {
   productId: number;
 };
 
-type Review = {
-  id: number;
-  author: string;
-  rating: number;
-  content: string;
-  createdAt: string;
-};
-
-type GetReviewResponse = {
-  summary: string | null;
-  reviews: Review[];
-};
-
-type SummarizeResponse = {
-  summary: string;
-};
-
 const ReviewList = ({ productId }: Props) => {
   const summaryMutation = useMutation<SummarizeResponse>({
-    mutationFn: () => summarizeReviews(),
+    mutationFn: () => reviewsApi.summarizeReviews(productId),
   });
 
   const reviewsQuery = useQuery<GetReviewResponse>({
     queryKey: ['reviews', productId],
-    queryFn: () => fetchReviews(),
+    queryFn: () => reviewsApi.fetchReviews(productId),
   });
-
-  const fetchReviews = async () => {
-    const { data } = await axios.get<GetReviewResponse>(
-      `/api/products/${productId}/reviews`
-    );
-    return data;
-  };
-
-  const summarizeReviews = async () => {
-    const { data } = await axios.post<SummarizeResponse>(
-      `api/products/${productId}/reviews/summarize`
-    );
-    return data;
-  };
 
   if (reviewsQuery.isLoading) {
     return (
